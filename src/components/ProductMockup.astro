@@ -1,0 +1,59 @@
+<figure class="screenshot-frame" aria-label="Inventory app screenshot">
+  <div class="screenshot-shell">
+    <img
+      src="/images/inventory-alpha-workspace.png"
+      alt="Inventory desktop app showing a local 3D asset library, chicken model preview, workspace shelf, and Inspector metadata."
+      width="2220"
+      height="1475"
+      loading="eager"
+      decoding="async"
+    />
+  </div>
+</figure>
+
+<style>
+  .screenshot-frame {
+    position: relative;
+    margin: 0;
+  }
+
+  .screenshot-frame::before {
+    position: absolute;
+    inset: -18px;
+    z-index: -1;
+    border-radius: 18px;
+    background:
+      linear-gradient(135deg, rgb(152 243 0 / 0.16), transparent 34%),
+      linear-gradient(315deg, rgb(36 0 249 / 0.18), transparent 38%);
+    content: "";
+    filter: blur(4px);
+  }
+
+  .screenshot-shell {
+    overflow: hidden;
+    border: 1px solid rgb(244 244 240 / 0.16);
+    border-radius: 8px;
+    background: #111311;
+    box-shadow:
+      0 0 0 1px rgb(152 243 0 / 0.08),
+      0 28px 90px rgb(0 0 0 / 0.58);
+  }
+
+  .screenshot-shell img {
+    display: block;
+    width: 100%;
+    max-height: min(62vh, 620px);
+    height: auto;
+    object-fit: contain;
+  }
+
+  @media (max-width: 980px) {
+    .screenshot-frame::before {
+      inset: -10px;
+    }
+
+    .screenshot-shell img {
+      max-height: none;
+    }
+  }
+</style>

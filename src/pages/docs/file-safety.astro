@@ -1,0 +1,46 @@
+---
+import DocLayout from "../../layouts/DocLayout.astro";
+---
+
+<DocLayout title="File Safety" description="Understand Inventory's local-first file-safety model.">
+  <h1>File Safety</h1>
+  <p>
+    Inventory's core rule is direct: it must never silently move, rename, copy, modify, or delete your original source files.
+  </p>
+
+  <h2>What Inventory knows about</h2>
+  <p>
+    Inventory stores project memory and metadata. That can include file paths, names, extensions, sizes, modified dates, tags, notes, preview cache locations, and future source or license information.
+  </p>
+  <p>
+    This metadata helps the app search, preview, organise, and remember your library.
+  </p>
+
+  <h2>What Inventory owns</h2>
+  <p>
+    Files created inside an Inventory project are app-owned files. Today, that includes Write documents and Draw vectors.
+  </p>
+  <ul>
+    <li><code>.nvd</code> files belong to Write.</li>
+    <li><code>.nvv</code> files belong to Draw.</li>
+  </ul>
+  <p>
+    Because Inventory creates these files, explicit rename and delete actions may change them on disk. Those actions should be clear and intentional.
+  </p>
+
+  <h2>What Inventory does not own</h2>
+  <p>
+    Source assets stay external and user-owned. These might be images, models, sounds, documents, archives, references, or other files from your existing folders.
+  </p>
+  <p>
+    Inventory can index, preview, tag, and organise records for these files, but the originals remain where they already are.
+  </p>
+
+  <h2>Risky operations</h2>
+  <p>
+    Moving, renaming, deleting, overwriting, or modifying original source files is risky. Those actions should require a clear preview, validation, confirmation, and a record of what happened.
+  </p>
+  <p>
+    The practical rule is: preview first, confirm second, change disk last.
+  </p>
+</DocLayout>

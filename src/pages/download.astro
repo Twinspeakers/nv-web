@@ -1,0 +1,92 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Download" description="Download Inventory alpha builds and read release notes.">
+  <section class="container download-page">
+    <div>
+      <p class="eyebrow">Download</p>
+      <h1>Inventory alpha</h1>
+      <p class="lead">
+        Public downloads are not wired up yet. This page is ready to point at GitHub Releases when the first shareable build is published.
+      </p>
+      <div class="actions">
+        <a class="button-primary" href="https://github.com/Twinspeakers/Inventory/releases">GitHub Releases</a>
+        <a class="button-secondary" href="/docs/getting-started/">Getting Started</a>
+      </div>
+    </div>
+    <aside>
+      <span>Latest version</span>
+      <strong>0.1.0 alpha</strong>
+      <p>Release date: to be announced</p>
+      <p>Known status: early development. Back up important files before testing.</p>
+    </aside>
+  </section>
+</BaseLayout>
+
+<style>
+  .download-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: clamp(28px, 8vw, 100px);
+    padding: clamp(58px, 8vw, 104px) 0;
+  }
+
+  h1 {
+    margin: 14px 0 0;
+    font-size: clamp(44px, 7vw, 84px);
+    line-height: 0.96;
+    letter-spacing: 0;
+  }
+
+  .lead {
+    max-width: 690px;
+    margin: 22px 0 0;
+    color: #b9bdb5;
+    font-size: 18px;
+    line-height: 1.7;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  aside {
+    align-self: start;
+    border: 1px solid rgb(244 244 240 / 0.12);
+    border-radius: 8px;
+    background: rgb(244 244 240 / 0.035);
+    padding: 22px;
+  }
+
+  aside span {
+    color: #98f300;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  aside strong {
+    display: block;
+    margin-top: 18px;
+    color: #f4f4f0;
+    font-size: 28px;
+    line-height: 1.1;
+  }
+
+  aside p {
+    margin: 14px 0 0;
+    color: #b9bdb5;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 780px) {
+    .download-page {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

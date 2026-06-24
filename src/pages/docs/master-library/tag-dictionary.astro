@@ -1,0 +1,147 @@
+---
+import DocLayout from "../../../layouts/DocLayout.astro";
+
+const tagGroups = [
+  {
+    title: "System Tags",
+    text: "These describe the broad file family Inventory detected.",
+    tags: ["3d", "image", "audio", "document", "archive"],
+  },
+  {
+    title: "Life And Nature",
+    text: "Living things, characters, creatures, plants, and natural objects.",
+    tags: [
+      "person",
+      "character",
+      "player",
+      "animal",
+      "bird",
+      "farm-animal",
+      "chicken",
+      "plant",
+      "tree",
+      "log",
+      "rock",
+    ],
+  },
+  {
+    title: "Objects And Props",
+    text: "Useful scene objects, tools, stations, and set dressing.",
+    tags: [
+      "prop",
+      "tool",
+      "hatchet",
+      "pickaxe",
+      "fishing-rod",
+      "crafting-station",
+      "lighting",
+      "anvil",
+      "furnace",
+      "range",
+      "lantern",
+    ],
+  },
+  {
+    title: "Places",
+    text: "Environment and location tags used by library suggestions.",
+    tags: ["nature", "building", "city", "road"],
+  },
+  {
+    title: "Materials",
+    text: "Simple material tags that can apply across models, images, documents, and future native files.",
+    tags: ["wood", "stone", "metal"],
+  },
+  {
+    title: "Food",
+    text: "Food, ingredients, and kitchen-related tags.",
+    tags: ["food", "ingredient", "fruit", "vegetable", "meat", "cooking"],
+  },
+  {
+    title: "Activities",
+    text: "Action and profession-style tags that connect assets by use.",
+    tags: ["fishing", "woodcutting", "mining", "metalworking"],
+  },
+  {
+    title: "Style",
+    text: "Visual style and model-density tags.",
+    tags: ["low-poly", "mid-poly", "high-poly", "stylized", "realistic"],
+  },
+];
+---
+
+<DocLayout title="Tag Dictionary" description="Inventory's current bundled tag dictionary for library suggestions and asset organisation.">
+  <h1>Tag Dictionary</h1>
+  <p>
+    Inventory ships with a small bundled tag dictionary. These tags help source assets appear in useful places, power suggestions, and give the Master Library a shared vocabulary.
+  </p>
+  <p>
+    Tags are not only for one media type. A tag such as <code>tree</code> can describe a 3D model, image, sound, document, or future native Inventory file.
+  </p>
+
+  <h2>How Tags Work</h2>
+  <ul>
+    <li><strong>System tags</strong> come from the file family, such as <code>3d</code>, <code>image</code>, or <code>audio</code>.</li>
+    <li><strong>Content tags</strong> describe what the file seems to contain, such as <code>tree</code>, <code>chicken</code>, or <code>lantern</code>.</li>
+    <li><strong>Style tags</strong> describe appearance or density, such as <code>low-poly</code> or <code>stylized</code>.</li>
+    <li>Some tags imply broader tags. For example, <code>chicken</code> implies <code>bird</code>, <code>farm-animal</code>, and <code>animal</code>.</li>
+  </ul>
+
+  <h2>Current Tags</h2>
+  <div class="tag-dictionary">
+    {
+      tagGroups.map((group) => (
+        <section class="tag-group">
+          <h3>{group.title}</h3>
+          <p>{group.text}</p>
+          <div class="tag-list">
+            {group.tags.map((tag) => (
+              <code>{tag}</code>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <h2>Aliases And Relationships</h2>
+  <p>
+    Inventory also knows some aliases and relationships. For example, <code>axe</code> can point toward <code>hatchet</code>, <code>sapling</code> can point toward <code>tree</code>, and <code>smithing</code> can point toward <code>metalworking</code>.
+  </p>
+  <p>
+    This dictionary is expected to grow. The goal is not to trap files in a rigid taxonomy, but to make common creative assets easier to find without making you manually tag everything from scratch.
+  </p>
+</DocLayout>
+
+<style>
+  .tag-dictionary {
+    display: grid;
+    gap: 14px;
+    margin-top: 18px;
+  }
+
+  .tag-group {
+    border: 1px solid rgb(244 244 240 / 0.12);
+    border-radius: 8px;
+    background: rgb(244 244 240 / 0.035);
+    padding: 18px;
+  }
+
+  .tag-group h3 {
+    margin: 0;
+  }
+
+  .tag-group p {
+    margin: 8px 0 0;
+  }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .tag-list code {
+    display: inline-flex;
+  }
+</style>

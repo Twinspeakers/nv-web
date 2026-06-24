@@ -1,0 +1,49 @@
+---
+import DocLayout from "../../layouts/DocLayout.astro";
+---
+
+<DocLayout title="Getting Started" description="Create an Inventory, add source folders, and understand the main workspace.">
+  <h1>Getting Started</h1>
+  <p>
+    Inventory is a local-first desktop workspace for the files you own. The first goal is simple: create an Inventory project, add source folders, and begin browsing your files without changing where they live.
+  </p>
+
+  <h2>1. Create or open an Inventory</h2>
+  <p>
+    An Inventory project is a real folder with an <code>Invent.nvi</code> manifest. That manifest remembers source folders, indexed assets, Master Library structure, native Inventory files, and workspace state.
+  </p>
+  <p>
+    When no Inventory is open, the app intentionally stays blank. Opening an Inventory restores that project's own library state.
+  </p>
+
+  <h2>2. Add a source folder</h2>
+  <p>
+    Source folders are normal folders that already belong to you. Inventory scans them in place so it can show previews, metadata, tags, and suggestions.
+  </p>
+  <p>
+    Adding a source folder does not import your files into a hidden vault and does not move the originals.
+  </p>
+
+  <h2>3. Browse the workspace</h2>
+  <p>
+    The main app is split into three working areas:
+  </p>
+  <ul>
+    <li><strong>Library:</strong> the left pane for Master Library, Inventory-owned files, and source folders.</li>
+    <li><strong>Preview Stage and Workspace:</strong> the center area for viewing files and browsing the current selection.</li>
+    <li><strong>Inspector:</strong> the right pane for tags, notes, metadata, statistics, and type-specific controls.</li>
+  </ul>
+
+  <h2>4. Use Inventory-owned files separately</h2>
+  <p>
+    Inventory can create native files inside the project. Write creates <code>.nvd</code> documents. Draw creates <code>.nvv</code> vectors. These files are owned by the Inventory project and appear under the built-in Inventory branch.
+  </p>
+  <p>
+    They are separate from external source assets, which remain in your own folders.
+  </p>
+
+  <h2>5. Keep alpha expectations</h2>
+  <p>
+    Inventory is in early development. Keep backups of important files, expect rough edges, and treat file safety as the center of the product.
+  </p>
+</DocLayout>

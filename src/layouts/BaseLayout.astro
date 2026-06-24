@@ -1,0 +1,87 @@
+---
+import "../styles/global.css";
+
+type NavItem = {
+  href: string;
+  label: string;
+};
+
+interface Props {
+  description?: string;
+  title?: string;
+}
+
+const {
+  description = "Inventory is a local-first desktop workspace for organising, previewing, and working with the files you own.",
+  title = "Inventory",
+} = Astro.props;
+
+const navItems: NavItem[] = [
+  { href: "/", label: "Home" },
+  { href: "/docs/", label: "Docs" },
+  { href: "/download/", label: "Download" },
+  { href: "/changelog/", label: "Changelog" },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090a09" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo&family=Barlow+Semi+Condensed&family=Caveat&family=DM+Sans&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Literata&family=Roboto+Condensed&family=Roboto+Slab&family=Source+Sans+3&family=Source+Serif+4&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title === "Inventory" ? "Inventory" : `${title} - Inventory`}</title>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="sticky top-0 z-50 border-b border-white/10 bg-app/88 backdrop-blur">
+        <nav class="container flex h-16 items-center justify-between gap-6">
+          <a href="/" class="flex min-w-0 items-center gap-3" aria-label="Inventory home">
+            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-lime/50 bg-lime text-sm font-black text-app">I</span>
+            <span class="truncate text-sm font-bold uppercase tracking-[0.12em] text-ink">Inventory</span>
+          </a>
+          <div class="hidden items-center gap-1 md:flex">
+            {
+              navItems.map((item) => (
+                <a
+                  href={item.href}
+                  class="rounded-md px-3 py-2 text-sm font-semibold text-muted transition hover:bg-white/5 hover:text-ink"
+                >
+                  {item.label}
+                </a>
+              ))
+            }
+            <a
+              href="https://github.com/Twinspeakers/Inventory"
+              class="rounded-md px-3 py-2 text-sm font-semibold text-muted transition hover:bg-white/5 hover:text-ink"
+            >
+              GitHub
+            </a>
+          </div>
+          <a href="/download/" class="button-primary hidden sm:inline-flex">Download alpha</a>
+        </nav>
+      </header>
+      <main>
+        <slot />
+      </main>
+      <footer class="border-t border-white/10 py-10">
+        <div class="container flex flex-col gap-4 text-sm text-muted md:flex-row md:items-center md:justify-between">
+          <p>Inventory is in early development, with local-first file safety at the center of the product.</p>
+          <div class="flex gap-4">
+            <a class="hover:text-ink" href="/docs/file-safety/">File safety</a>
+            <a class="hover:text-ink" href="/changelog/">Changelog</a>
+            <a class="hover:text-ink" href="https://github.com/Twinspeakers/Inventory">GitHub</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

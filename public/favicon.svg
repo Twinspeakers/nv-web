@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Inventory">
+  <rect width="64" height="64" rx="10" fill="#090a09"/>
+  <rect x="12" y="10" width="40" height="44" rx="5" fill="#98F300"/>
+  <path d="M23 20h18v5H23zM23 31h18v5H23zM23 42h12v5H23z" fill="#090a09"/>
+  <path d="M12 18 6 24v22l6 8zM52 18l6 6v22l-6 8z" fill="#2400F9"/>
+</svg>

@@ -1,0 +1,55 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Changelog" description="Inventory release notes and public changes.">
+  <section class="container changelog-page">
+    <p class="eyebrow">Changelog</p>
+    <h1>Release notes</h1>
+    <article>
+      <time>Upcoming</time>
+      <h2>First public alpha</h2>
+      <p>
+        The first release entry will appear here when a downloadable build is ready. The changelog will stay user-facing, with internal implementation notes kept out of public release copy.
+      </p>
+    </article>
+  </section>
+</BaseLayout>
+
+<style>
+  .changelog-page {
+    padding: clamp(58px, 8vw, 104px) 0;
+  }
+
+  h1 {
+    margin: 14px 0 48px;
+    font-size: clamp(44px, 7vw, 84px);
+    line-height: 0.96;
+    letter-spacing: 0;
+  }
+
+  article {
+    max-width: 760px;
+    border-top: 1px solid rgb(244 244 240 / 0.14);
+    padding-top: 26px;
+  }
+
+  time {
+    color: #98f300;
+    font-family: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+    font-size: 13px;
+  }
+
+  h2 {
+    margin: 14px 0 0;
+    color: #f4f4f0;
+    font-size: 30px;
+  }
+
+  p {
+    margin: 12px 0 0;
+    color: #b9bdb5;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+</style>
