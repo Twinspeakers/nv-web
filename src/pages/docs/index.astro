@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { withBase } from "../../utils/paths";
 
 const docs = [
   {
@@ -30,7 +31,7 @@ const docs = [
     <div class="doc-grid">
       {
         docs.map((doc) => (
-          <a href={doc.href}>
+          <a href={withBase(doc.href)}>
             <span>Guide</span>
             <h2>{doc.label}</h2>
             <p>{doc.text}</p>

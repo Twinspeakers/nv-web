@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ProductMockup from "../components/ProductMockup.astro";
+import { withBase } from "../utils/paths";
 ---
 
 <BaseLayout title="Inventory" description="Inventory is a local-first desktop workspace for organising, previewing, and working with the files you own.">
@@ -14,8 +15,8 @@ import ProductMockup from "../components/ProductMockup.astro";
           Inventory is a desktop workspace for organising, previewing, and lightly editing the creative files you own, without turning your folders into a cloud account or a hidden vault.
         </p>
         <div class="hero-actions">
-          <a class="button-primary" href="/download/">Download alpha</a>
-          <a class="button-secondary" href="/docs/">Read the docs</a>
+          <a class="button-primary" href={withBase("/download/")}>Download alpha</a>
+          <a class="button-secondary" href={withBase("/docs/")}>Read the docs</a>
         </div>
       </div>
       <div class="hero-visual">
@@ -239,8 +240,8 @@ import ProductMockup from "../components/ProductMockup.astro";
           Inventory is growing toward a local creative system where 3D assets, icons, audio, images, and more live and work together through a shared ecosystem.
         </p>
         <div class="hero-actions">
-          <a class="button-primary" href="/download/">Get the alpha</a>
-          <a class="button-secondary" href="/docs/file-safety/">Read file safety</a>
+          <a class="button-primary" href={withBase("/download/")}>Get the alpha</a>
+          <a class="button-secondary" href={withBase("/docs/file-safety/")}>Read file safety</a>
         </div>
       </div>
       <div class="closing-card closing-safety">

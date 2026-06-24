@@ -1,5 +1,6 @@
 ---
 import DocLayout from "../../layouts/DocLayout.astro";
+import { withBase } from "../../utils/paths";
 ---
 
 <DocLayout title="Master Library" description="Use Inventory's virtual Master Library to organise source files safely.">
@@ -31,7 +32,7 @@ import DocLayout from "../../layouts/DocLayout.astro";
 
   <h2>Check The Dictionary</h2>
   <p>
-    The bundled tags are listed in the <a href="/docs/master-library/tag-dictionary/">Tag Dictionary</a>. That page shows the current canonical tags used by suggestions and automatic organisation.
+    The bundled tags are listed in the <a href={withBase("/docs/master-library/tag-dictionary/")}>Tag Dictionary</a>. That page shows the current canonical tags used by suggestions and automatic organisation.
   </p>
 
   <h2>Native Inventory Files Are Separate</h2>

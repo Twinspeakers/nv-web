@@ -1,7 +1,11 @@
+---
+import { withBase } from "../utils/paths";
+---
+
 <figure class="screenshot-frame" aria-label="Inventory app screenshot">
   <div class="screenshot-shell">
     <img
-      src="/images/inventory-alpha-workspace.png"
+      src={withBase("/images/inventory-alpha-workspace.png")}
       alt="Inventory desktop app showing a local 3D asset library, chicken model preview, workspace shelf, and Inspector metadata."
       width="2220"
       height="1475"

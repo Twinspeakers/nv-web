@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
+import { withBase } from "../utils/paths";
 
 interface Props {
   description: string;
@@ -19,10 +20,10 @@ const nav = [
 <BaseLayout title={title} description={description}>
   <section class="container doc-shell">
     <aside class="doc-nav">
-      <a href="/docs/">Docs home</a>
+      <a href={withBase("/docs/")}>Docs home</a>
       {
         nav.map((item) => (
-          <a href={item.href} class:list={[Astro.url.pathname === item.href && "active", item.nested && "nested"]}>
+          <a href={withBase(item.href)} class:list={[Astro.url.pathname === withBase(item.href) && "active", item.nested && "nested"]}>
             {item.label}
           </a>
         ))
