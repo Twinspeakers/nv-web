@@ -1,0 +1,672 @@
+---
+import DocLayout from "../../../layouts/DocLayout.astro";
+import { tagLibrarySections } from "../../../data/tag-library-snapshot";
+
+const canonicalTagCount = 1150;
+const aliasTermCount = 1677;
+const implicationLinkCount = 2701;
+const sourceFileCount = 99;
+
+const catalogSections = [...tagLibrarySections].sort((left, right) => left.label.localeCompare(right.label));
+
+const featuredSection = catalogSections.find((section) => section.id === "food") ?? catalogSections[0];
+const showcaseData = JSON.stringify(catalogSections);
+---
+
+<DocLayout title="Tag Library" description="Inventory's bundled tag library for library suggestions, aliases, and implied relationships across a large asset catalog.">
+  <h1>Tag Library</h1>
+  <p>
+    The bundled library is a large structured catalog designed to help browsing, suggestion, search, and placement scale across a serious asset collection.
+  </p>
+  <p>
+    Right now that means about <code>{canonicalTagCount.toLocaleString()}</code> canonical tags, <code>{aliasTermCount.toLocaleString()}</code> alias terms, <code>{implicationLinkCount.toLocaleString()}</code> implication links, and <code>{sourceFileCount}</code> source files behind the library browser.
+  </p>
+
+  <h2>How to find the Tag Library</h2>
+  <p>
+    Open any file so its <strong>Inspector</strong> is visible, then look at the start of the <strong>Tags</strong> section. The <strong>magnifying glass</strong> icon there opens the Tag Library window shown below.
+  </p>
+  <p>
+    Use it when you want to check which section a tag belongs to, browse related tags in the same file, or search for a term while working on tags for the current file.
+  </p>
+
+  <section class="tag-library-showcase">
+    <div class="window-glow"></div>
+    <div class="tag-window">
+      <header class="window-header">
+        <div class="window-dots" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <div class="window-title">
+          <span class="eyebrow">Inventory Panel</span>
+          <strong>Tag Library</strong>
+        </div>
+        <label class="window-search">
+          <span class="sr-only">Search tags</span>
+          <input type="search" placeholder="Search 1,150+ tags" data-search-input />
+        </label>
+      </header>
+
+      <div class="window-body">
+        <aside class="group-rail">
+          <p class="rail-label">Sections</p>
+          <ul>
+            {catalogSections.map((section) => (
+              <li>
+                <button
+                  type="button"
+                  class:list={["rail-button", section.id === featuredSection.id && "active"]}
+                  data-section-button
+                  data-section-id={section.id}
+                >
+                  <span>{section.label}</span>
+                  <strong>{section.count}</strong>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </aside>
+
+        <div class="group-panel" data-showcase-root data-showcase={showcaseData} data-default-section={featuredSection.id}>
+          <div class="group-panel-header">
+            <div>
+              <h2 data-selected-label>{featuredSection.label}</h2>
+            </div>
+            <div class="count-badge" data-selected-count>{featuredSection.count} tags</div>
+          </div>
+
+          <p class="files-heading">Files</p>
+          <div class="file-stack" data-file-stack>
+            {featuredSection.files.map((file, index) => (
+              <section class="file-card">
+                <button
+                  type="button"
+                  class:list={["file-card-button"]}
+                  data-file-button
+                  data-file-path={file.path}
+                  data-file-index={index}
+                  aria-expanded="false"
+                >
+                  <div class="file-card-title">
+                    <span>{file.label}</span>
+                  </div>
+                  <div class="file-card-meta">
+                    <span class="tag-small">{file.tags.length}</span>
+                    <span class="file-card-toggle" aria-hidden="true">
+                      <span class="file-card-toggle-bar file-card-toggle-bar-horizontal"></span>
+                      <span class="file-card-toggle-bar file-card-toggle-bar-vertical"></span>
+                    </span>
+                  </div>
+                </button>
+                <div class:list={["file-card-tags"]} data-file-tags hidden>
+                  <div class="tag-list">
+                    {file.tags.map((tag) => (
+                      <code>{tag}</code>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <h2>Create a custom group</h2>
+  <p>
+    At the bottom of the Tag Library window, select the <strong>+</strong> tile to create a new group. Enter a group name in the panel on the right, then confirm it with the <strong>+</strong> button beside the field.
+  </p>
+  <p>
+    After the group is created, it appears as a new card in the library. Open that card or select it, type a name into the <strong>Tag name</strong> field on the right, and use <strong>Create Tag</strong> to add the first tag.
+  </p>
+  <p>
+    You can keep adding tags to the same group from that panel, so related terms stay together in one place.
+  </p>
+</DocLayout>
+
+<script is:inline>
+  // @ts-nocheck
+  const showcaseRoot = document.querySelector("[data-showcase-root]");
+  const railButtons = Array.from(document.querySelectorAll("[data-section-button]"));
+
+  if (showcaseRoot && railButtons.length > 0) {
+    const sections = JSON.parse(showcaseRoot.getAttribute("data-showcase") ?? "[]");
+    const label = showcaseRoot.querySelector("[data-selected-label]");
+    const count = showcaseRoot.querySelector("[data-selected-count]");
+    const fileStack = showcaseRoot.querySelector("[data-file-stack]");
+    const searchInput = document.querySelector("[data-search-input]");
+    const defaultSectionId = showcaseRoot.getAttribute("data-default-section") ?? railButtons[0].getAttribute("data-section-id");
+    let activeSectionId = defaultSectionId;
+    let browsedSectionId = defaultSectionId;
+
+    const escapeHtml = (value) =>
+      String(value).replace(/[&<>"']/g, (character) => {
+        const replacements = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        };
+
+        return replacements[character] ?? character;
+      });
+
+    const normalizeSearchValue = (value) => value.trim().toLowerCase();
+
+    const getSearchMatch = (query) => {
+      const normalizedQuery = normalizeSearchValue(query);
+      if (!normalizedQuery) return null;
+
+      let partialMatch = null;
+
+      for (const section of sections) {
+        for (const [fileIndex, file] of section.files.entries()) {
+          for (const tag of file.tags) {
+            const normalizedTag = tag.toLowerCase();
+
+            if (normalizedTag === normalizedQuery) {
+              return { sectionId: section.id, fileIndex, query: normalizedQuery };
+            }
+
+            if (!partialMatch && normalizedTag.includes(normalizedQuery)) {
+              partialMatch = { sectionId: section.id, fileIndex, query: normalizedQuery };
+            }
+          }
+        }
+      }
+
+      return partialMatch;
+    };
+
+    const setFileCardState = (button, shouldOpen) => {
+      const tagsPanel = button?.nextElementSibling;
+
+      button?.classList.toggle("open", shouldOpen);
+      button?.setAttribute("aria-expanded", String(shouldOpen));
+
+      if (tagsPanel) {
+        tagsPanel.classList.toggle("open", shouldOpen);
+        tagsPanel.hidden = !shouldOpen;
+      }
+    };
+
+    const attachFileCardHandlers = () => {
+      if (!fileStack) return;
+
+      fileStack.querySelectorAll("[data-file-button]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const isOpen = button.classList.contains("open");
+          const nextOpenState = !isOpen;
+
+          fileStack.querySelectorAll("[data-file-button]").forEach((otherButton) => {
+            if (otherButton !== button) setFileCardState(otherButton, false);
+          });
+
+          setFileCardState(button, nextOpenState);
+        });
+      });
+    };
+
+    const renderFiles = (section, options = {}) => {
+      if (!fileStack) return;
+
+      const openFileIndex = typeof options.openFileIndex === "number" ? options.openFileIndex : null;
+      const highlightedQuery = options.highlightedQuery ? normalizeSearchValue(options.highlightedQuery) : "";
+
+      fileStack.innerHTML = section.files
+        .map(
+          (file, index) => `
+            <section class="file-card">
+              <button
+                type="button"
+                class="file-card-button${openFileIndex === index ? " open" : ""}"
+                data-file-button
+                data-file-path="${file.path}"
+                data-file-index="${index}"
+                aria-expanded="${openFileIndex === index ? "true" : "false"}"
+              >
+                <div class="file-card-title">
+                  <span>${escapeHtml(file.label)}</span>
+                </div>
+                <div class="file-card-meta">
+                  <span class="tag-small">${file.tags.length}</span>
+                  <span class="file-card-toggle" aria-hidden="true">
+                    <span class="file-card-toggle-bar file-card-toggle-bar-horizontal"></span>
+                    <span class="file-card-toggle-bar file-card-toggle-bar-vertical"></span>
+                  </span>
+                </div>
+              </button>
+              <div class="file-card-tags${openFileIndex === index ? " open" : ""}" data-file-tags${openFileIndex === index ? "" : " hidden"}>
+                <div class="tag-list">
+                  ${file.tags
+                    .map((tag) => {
+                      const isMatch = highlightedQuery && tag.toLowerCase().includes(highlightedQuery);
+                      return `<code class="${isMatch ? "tag-match" : ""}">${escapeHtml(tag)}</code>`;
+                    })
+                    .join("")}
+                </div>
+              </div>
+            </section>
+          `,
+        )
+        .join("");
+
+      attachFileCardHandlers();
+    };
+
+    const renderSection = (sectionId, options = {}) => {
+      const section = sections.find((entry) => entry.id === sectionId);
+      if (!section) return;
+
+      activeSectionId = sectionId;
+      if (!options.fromSearch) {
+        browsedSectionId = sectionId;
+      }
+      if (label) label.textContent = section.label;
+      if (count) count.textContent = `${section.count} tags`;
+      renderFiles(section, options);
+
+      railButtons.forEach((button) => {
+        button.classList.toggle("active", button.getAttribute("data-section-id") === sectionId);
+      });
+    };
+
+    railButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const sectionId = button.getAttribute("data-section-id");
+        if (!sectionId) return;
+
+        if (searchInput) searchInput.value = "";
+        renderSection(sectionId);
+      });
+    });
+
+    searchInput?.addEventListener("input", () => {
+      const match = getSearchMatch(searchInput.value);
+
+      if (!match) {
+        renderSection(browsedSectionId);
+        return;
+      }
+
+      renderSection(match.sectionId, {
+        fromSearch: true,
+        highlightedQuery: match.query,
+        openFileIndex: match.fileIndex,
+      });
+    });
+
+    renderSection(activeSectionId);
+  }
+</script>
+
+<style>
+  .tag-library-showcase {
+    position: relative;
+    margin-top: 38px;
+  }
+
+  .window-glow {
+    position: absolute;
+    inset: -18px -16px auto;
+    height: 100%;
+    border-radius: 20px;
+    background:
+      linear-gradient(135deg, rgb(152 243 0 / 0.12), transparent 28%),
+      linear-gradient(315deg, rgb(36 0 249 / 0.12), transparent 32%);
+    filter: blur(8px);
+    pointer-events: none;
+  }
+
+  .tag-window {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgb(244 244 240 / 0.15);
+    border-radius: 14px;
+    background:
+      linear-gradient(180deg, rgb(15 18 15 / 0.96), rgb(9 11 10 / 0.98)),
+      #0d0f0d;
+    box-shadow:
+      0 0 0 1px rgb(152 243 0 / 0.06),
+      0 30px 80px rgb(0 0 0 / 0.48);
+  }
+
+  .window-header {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    gap: 18px;
+    border-bottom: 1px solid rgb(244 244 240 / 0.09);
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.04), transparent),
+      rgb(244 244 240 / 0.02);
+    padding: 16px 18px;
+  }
+
+  .window-dots {
+    display: flex;
+    gap: 8px;
+  }
+
+  .window-dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: rgb(244 244 240 / 0.22);
+  }
+
+  .window-dots span:first-child {
+    background: rgb(152 243 0 / 0.8);
+  }
+
+  .window-title strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 16px;
+    line-height: 1.1;
+  }
+
+  .window-search {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    width: min(100%, 340px);
+    border: 1px solid rgb(244 244 240 / 0.12);
+    border-radius: 999px;
+    background: rgb(244 244 240 / 0.04);
+    padding: 0 14px;
+  }
+
+  .window-search input {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: 11px 0;
+    color: #e4e8e1;
+    font: inherit;
+    font-size: 13px;
+    outline: 0;
+  }
+
+  .window-search input::placeholder {
+    color: #aeb3aa;
+  }
+
+  .window-body {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .group-rail {
+    border-right: 1px solid rgb(244 244 240 / 0.08);
+    background: rgb(244 244 240 / 0.025);
+    padding: 18px 14px;
+  }
+
+  .rail-label {
+    margin: 0 0 10px;
+    color: #98f300;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .group-rail ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .group-rail li {
+    margin: 0;
+  }
+
+  .group-rail li + li {
+    margin-top: 8px;
+  }
+
+  .rail-button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    padding: 4px 12px;
+    color: #afb4ad;
+    text-align: left;
+    transition:
+      border-color 140ms ease,
+      background-color 140ms ease,
+      color 140ms ease;
+  }
+
+  .rail-button.active {
+    border-color: rgb(152 243 0 / 0.22);
+    background: rgb(152 243 0 / 0.08);
+    color: #f4f4f0;
+  }
+
+  .rail-button strong {
+    color: #7f887b;
+    font-size: 12px;
+  }
+
+  .group-panel {
+    padding: 22px;
+  }
+
+  .group-panel-header {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .group-panel-header h2 {
+    margin: 6px 0 0;
+    font-size: clamp(28px, 4vw, 38px);
+    line-height: 0.98;
+  }
+
+  .count-badge {
+    border: 1px solid rgb(244 244 240 / 0.13);
+    border-radius: 999px;
+    background: rgb(244 244 240 / 0.05);
+    padding: 10px 12px;
+    color: #dfe4db;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .files-heading {
+    margin: 26px 0 12px;
+    color: #9aa295;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  :global(.tag-list) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 8px;
+    align-items: flex-start;
+  }
+
+  :global(.tag-list code) {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    min-height: 34px;
+    border: 1px solid rgb(244 244 240 / 0.14);
+    border-radius: 8px;
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.04), rgb(255 255 255 / 0.015)),
+      rgb(244 244 240 / 0.03);
+    padding: 6px 10px;
+    color: #eef1eb;
+    font-size: 13px;
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);
+  }
+
+  :global(.tag-list code.tag-match) {
+    border-color: rgb(152 243 0 / 0.34);
+    background:
+      linear-gradient(180deg, rgb(152 243 0 / 0.18), rgb(152 243 0 / 0.08)),
+      rgb(152 243 0 / 0.08);
+    color: #f5ffea;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 0 0 1px rgb(152 243 0 / 0.08);
+  }
+
+  :global(.file-stack) {
+    display: grid;
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  :global(.file-card) {
+    overflow: hidden;
+    border: 1px solid rgb(244 244 240 / 0.12);
+    border-radius: 10px;
+    background: rgb(244 244 240 / 0.025);
+  }
+
+  :global(.file-card-button) {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: transparent;
+    padding: 13px 14px;
+    color: #e4e8e1;
+    text-align: left;
+  }
+
+  :global(.file-card-button.open) {
+    background: rgb(244 244 240 / 0.045);
+  }
+
+  :global(.file-card-title) {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  :global(.file-card-meta) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  :global(.file-card-toggle) {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    color: #96a093;
+    flex: 0 0 14px;
+  }
+
+  :global(.file-card-toggle-bar) {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-radius: 999px;
+    background: currentColor;
+    transform: translate(-50%, -50%);
+    transition:
+      opacity 140ms ease,
+      transform 140ms ease;
+  }
+
+  :global(.file-card-toggle-bar-horizontal) {
+    width: 12px;
+    height: 1.5px;
+  }
+
+  :global(.file-card-toggle-bar-vertical) {
+    width: 1.5px;
+    height: 12px;
+  }
+
+  :global(.file-card-button.open .file-card-toggle-bar-vertical) {
+    opacity: 0;
+  }
+
+  :global(.file-card-tags) {
+    display: none;
+    border-top: 1px solid rgb(244 244 240 / 0.08);
+    padding: 14px 14px 16px;
+  }
+
+  :global(.file-card-tags.open) {
+    display: block;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 980px) {
+    .window-header,
+    .window-body {
+      grid-template-columns: 1fr;
+    }
+
+    .window-search {
+      justify-self: stretch;
+      width: 100%;
+    }
+
+    .group-rail {
+      border-right: 0;
+      border-bottom: 1px solid rgb(244 244 240 / 0.08);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .window-header {
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .group-panel,
+    .group-rail {
+      padding: 16px;
+    }
+
+    .group-panel-header {
+      flex-direction: column;
+    }
+
+    .count-badge {
+      white-space: normal;
+    }
+  }
+</style>

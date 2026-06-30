@@ -1,6 +1,23 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { withBase } from "../utils/paths";
+import { getLatestRelease, getReleasesPageUrl } from "../utils/releases";
+
+const latestRelease = await getLatestRelease();
+const releasesPageUrl = getReleasesPageUrl();
+const publishedDate = latestRelease
+  ? new Intl.DateTimeFormat("en-AU", {
+      dateStyle: "long",
+      timeZone: "Australia/Brisbane",
+    }).format(new Date(latestRelease.publishedAt))
+  : null;
+const releaseHighlights = latestRelease
+  ? latestRelease.body
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.startsWith("- "))
+      .map((line) => line.slice(2))
+  : [];
 ---
 
 <BaseLayout title="Download" description="Download Inventory alpha builds and read release notes.">
@@ -8,19 +25,57 @@ import { withBase } from "../utils/paths";
     <div>
       <p class="eyebrow">Download</p>
       <h1>Inventory alpha</h1>
-      <p class="lead">
-        Public downloads are not wired up yet. This page is ready to point at GitHub Releases when the first shareable build is published.
-      </p>
-      <div class="actions">
-        <a class="button-primary" href="https://github.com/Twinspeakers/Inventory/releases">GitHub Releases</a>
-        <a class="button-secondary" href={withBase("/docs/getting-started/")}>Getting Started</a>
-      </div>
+      {
+        latestRelease ? (
+          <>
+            <p class="lead">
+              The latest Windows build is pulled directly from the Inventory release feed in GitHub. Choose the installer format that fits your setup, then check the release notes before testing.
+            </p>
+            <div class="actions">
+              {latestRelease.exeAsset && (
+                <a class="button-primary" href={latestRelease.exeAsset.url}>Download .exe</a>
+              )}
+              {latestRelease.msiAsset && (
+                <a class="button-secondary" href={latestRelease.msiAsset.url}>Download .msi</a>
+              )}
+              <a class="button-secondary" href={withBase("/docs/getting-started/")}>Getting Started</a>
+            </div>
+          </>
+        ) : (
+          <>
+            <p class="lead">
+              Downloads are temporarily unavailable from the website. You can still grab the current build directly from GitHub Releases while we retry the sync on the next site build.
+            </p>
+            <div class="actions">
+              <a class="button-primary" href={releasesPageUrl}>GitHub Releases</a>
+              <a class="button-secondary" href={withBase("/docs/getting-started/")}>Getting Started</a>
+            </div>
+          </>
+        )
+      }
     </div>
     <aside>
       <span>Latest version</span>
-      <strong>0.1.0 alpha</strong>
-      <p>Release date: to be announced</p>
+      <strong>{latestRelease?.tagName ?? "Unavailable"}</strong>
+      <p>Release date: {publishedDate ?? "Check GitHub Releases"}</p>
       <p>Known status: early development. Back up important files before testing.</p>
+      {latestRelease && (
+        <>
+          <p>
+            GitHub release: <a href={latestRelease.htmlUrl}>{latestRelease.name}</a>
+          </p>
+          <p>
+            Windows note: this early build is currently unsigned, so Microsoft Defender SmartScreen may show a warning before launch. Download only from the official GitHub release page if you choose to test it.
+          </p>
+          {releaseHighlights.length > 0 && (
+            <ul>
+              {releaseHighlights.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
     </aside>
   </section>
 </BaseLayout>
@@ -83,6 +138,21 @@ import { withBase } from "../utils/paths";
     margin: 14px 0 0;
     color: #b9bdb5;
     line-height: 1.6;
+  }
+
+  aside a {
+    color: #f4f4f0;
+  }
+
+  ul {
+    margin: 16px 0 0;
+    padding-left: 18px;
+    color: #b9bdb5;
+    line-height: 1.6;
+  }
+
+  li + li {
+    margin-top: 8px;
   }
 
   @media (max-width: 780px) {

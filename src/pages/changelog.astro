@@ -1,18 +1,81 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { getPublishedReleases, getReleasesPageUrl } from "../utils/releases";
+
+const releases = await getPublishedReleases();
+const releasesPageUrl = getReleasesPageUrl();
+const formatter = new Intl.DateTimeFormat("en-AU", {
+  dateStyle: "long",
+  timeZone: "Australia/Brisbane",
+});
+
+function parseReleaseBody(body: string, releaseName: string) {
+  return body
+    .split(/\r?\n\r?\n/)
+    .map((section) => section.trim())
+    .filter(Boolean)
+    .filter((section) => section !== releaseName)
+    .map((section) => {
+      const lines = section.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+      const bullets = lines.filter((line) => line.startsWith("- ")).map((line) => line.slice(2));
+
+      if (bullets.length > 0) {
+        const heading = lines.filter((line) => !line.startsWith("- ")).join(" ").replace(/:$/, "");
+
+        return {
+          bullets,
+          heading,
+          kind: "list" as const,
+        };
+      }
+
+      return {
+        kind: "paragraph" as const,
+        text: lines.join(" "),
+      };
+    });
+}
 ---
 
 <BaseLayout title="Changelog" description="Inventory release notes and public changes.">
   <section class="container changelog-page">
     <p class="eyebrow">Changelog</p>
     <h1>Release notes</h1>
-    <article>
-      <time>Upcoming</time>
-      <h2>First public alpha</h2>
-      <p>
-        The first release entry will appear here when a downloadable build is ready. The changelog will stay user-facing, with internal implementation notes kept out of public release copy.
-      </p>
-    </article>
+    {
+      releases.length > 0 ? (
+        releases.map((release) => (
+          <article>
+            <time>{formatter.format(new Date(release.publishedAt))}</time>
+            <h2>
+              <a href={release.htmlUrl}>{release.name}</a>
+            </h2>
+            {parseReleaseBody(release.body, release.name).map((section) =>
+              section.kind === "paragraph" ? (
+                <p>{section.text}</p>
+              ) : (
+                <>
+                  {section.heading && <p>{section.heading}</p>}
+                  <ul>
+                    {section.bullets.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </>
+              )
+            )}
+          </article>
+        ))
+      ) : (
+        <article>
+          <time>Unavailable</time>
+          <h2>Release notes could not be loaded</h2>
+          <p>
+            The changelog sync from GitHub did not complete during this site build. You can still read the current release notes on{" "}
+            <a href={releasesPageUrl}>GitHub Releases</a>.
+          </p>
+        </article>
+      )
+    }
   </section>
 </BaseLayout>
 
@@ -51,5 +114,25 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     color: #b9bdb5;
     font-size: 17px;
     line-height: 1.7;
+  }
+
+  ul {
+    margin: 12px 0 0;
+    padding-left: 20px;
+    color: #b9bdb5;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+
+  li + li {
+    margin-top: 8px;
+  }
+
+  h2 a {
+    color: inherit;
+  }
+
+  p a {
+    color: #f4f4f0;
   }
 </style>
